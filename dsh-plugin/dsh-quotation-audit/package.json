@@ -1,0 +1,42 @@
+{
+  "name": "dsh-quotation-audit",
+  "version": "1.1.0",
+  "private": true,
+  "description": "工业法兰、管件、钢管与特材锻件报价表 12 维智能深度审核原生宿主插件（进程内特权执行、只审不改、共享材价动态单实例主备协同）",
+  "license": "SEE LICENSE IN ../../LICENSE",
+  "type": "module",
+  "main": "./host/index.js",
+  "exports": {
+    ".": "./host/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "host",
+    "skills",
+    "runtime",
+    "scripts",
+    "cordis.patch.yml",
+    "dsh.plugin.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "install:dsh": "node ./scripts/install-dsh-plugin.mjs",
+    "uninstall:dsh": "node ./scripts/install-dsh-plugin.mjs --uninstall"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "quotation-audit",
+    "flange",
+    "piping",
+    "cost-verification"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
