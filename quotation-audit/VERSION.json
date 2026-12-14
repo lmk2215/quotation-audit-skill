@@ -1,0 +1,24 @@
+{
+  "skillName": "quotation-audit",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-14",
+  "license": "Proprietary - All Rights Reserved (Public for Authorized Agent Sync Only, Not Open Source)",
+  "repoOwner": "lmk2215",
+  "repoName": "quotation-audit-skill",
+  "repoUrl": "https://github.com/lmk2215/quotation-audit-skill",
+  "rawVersionUrl": "https://raw.githubusercontent.com/lmk2215/quotation-audit-skill/main/VERSION.json",
+  "apiVersionUrl": "https://api.github.com/repos/lmk2215/quotation-audit-skill/contents/VERSION.json?ref=main",
+  "zipDownloadUrl": "https://codeload.github.com/lmk2215/quotation-audit-skill/zip/refs/heads/main",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-14",
+      "highlights": [
+        "首发报价审核技能闭源发行版 v1.0.0：内置 12 维深度报价审核引擎、历史深度学习脱敏基准库与多格式报价表无损解析器",
+        "支持识别左右双区测算表与纯对外正式报价单，精准检出公式硬错误、客户询价与右侧测算规格错配、特材物理密度漏修正、成本倒挂与漏除0.87税点、同表尺寸压力单调性矛盾、计价单位陷阱、材价/余量/特殊工序费偏差及商务条款缺漏",
+        "严格遵循只审不改原则：输出分级审核报告 audit_report.md、结构化 audit_result.json 与只读高亮副本 <原表名>_审核疑点批注.xlsx，绝不覆写员工原表",
+        "支持本地手动/表格导入/远端 URL 同步当期原材料单价（与报价生成技能共享 local_material_prices.json）及对话前自动云端热更新"
+      ]
+    }
+  ]
+}
