@@ -1,0 +1,6 @@
+- insert:
+    - id: quotation-audit-host
+      name: dsh-quotation-audit
+      config:
+        injectRoutingContract: true
+        autoUpdateCheck: true

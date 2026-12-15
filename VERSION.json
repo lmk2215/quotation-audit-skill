@@ -1,0 +1,52 @@
+{
+  "skillName": "quotation-audit",
+  "version": "1.3.0",
+  "updatedAt": "2026-12-15",
+  "license": "Proprietary - All Rights Reserved (Public for Authorized Agent Sync Only, Not Open Source)",
+  "repoOwner": "lmk2215",
+  "repoName": "quotation-audit-skill",
+  "repoUrl": "https://github.com/lmk2215/quotation-audit-skill",
+  "rawVersionUrl": "https://raw.githubusercontent.com/lmk2215/quotation-audit-skill/main/VERSION.json",
+  "apiVersionUrl": "https://api.github.com/repos/lmk2215/quotation-audit-skill/contents/VERSION.json?ref=main",
+  "zipDownloadUrl": "https://codeload.github.com/lmk2215/quotation-audit-skill/zip/refs/heads/main",
+  "stableDshTarballUrl": "https://github.com/lmk2215/quotation-audit-skill/releases/latest/download/dsh-quotation-audit.tgz",
+  "changelog": [
+    {
+      "version": "1.3.0",
+      "date": "2026-12-15",
+      "highlights": [
+        "适配 DeepSeek Harness 0.3.0：精简静态路由说明并移除自动推理升档，quotation_audit_sheet 直接返回可直接转述的审核总览表与分级疑点定稿",
+        "新增插件缺失无终端自愈机制：SKILL.md 支持通过 plugin_manager 从本地随附包 dsh/dsh-quotation-audit.tgz 或远端稳定地址自动恢复安装，qa_update.py 支持检测并自动修复本机 DSH 挂载 ([DSH_PLUGIN_REPAIRED])",
+        "公库同步输出无版本号稳定别名包 dsh-quotation-audit.tgz 与技能内置离线恢复包，安装脚本新增 -Repair 一键修复选项与装机管家恢复指引"
+      ]
+    },
+    {
+      "version": "1.2.0",
+      "date": "2026-12-14",
+      "highlights": [
+        "校准内嵌官方 18,480 条标准法兰双筛选键(INCH键/DN键)价格单重母表与 13 条录入归一规则（原生支持欧标/德标 SO->PL、Type12->PL-1、日标 SOP、大口径 WNA/WNB/BLA/BLB、壁厚向下兼容与 STD 归并、8BL/PS/PB 及南非标 T600~T1600）",
+        "重构 D04 特材重量系数审核规则：全面对齐企业标准重量系数（F53 按下料重五档 1.10~1.03、F55/F44 1.10、904L 1.07、625/825/800/600/400/Alloy20 1.15、C276/白铜 1.20），彻底消除合规乘系数的误报并精准检出低乘或漏乘",
+        "新增分材质让废料扣减常数(-6/-8/-10/-15)、10 档锻打费阶梯与特材附加费、非 304/316 固溶费(+1元/kg)、≥100kg 钢锭单价、外径≥1800mm 超限系数(×1.05)、八字盲板分段加工费/利润倍数、DN≤25 小件加工费、总吨位阶梯交期及按炉号专项理化试样费(含双相钢低温冲击+2500)深度核查"
+      ]
+    },
+    {
+      "version": "1.1.0",
+      "date": "2026-12-14",
+      "highlights": [
+        "新增 DeepSeek Harness 原生宿主插件 dsh-quotation-audit v1.1.0：进程内特权调用闭源审核引擎免受限沙盒终端拦截，quotation_audit_sheet 单次调用完整返回分级报告全文、原表 SHA-256 零篡改回执与只读高亮批注副本路径",
+        "实现黑湖、报价审核、智能报价三技能任意组合零冲突共存协议：独立命名空间隔离、基于全局 Symbol 的共享材料价格工具 quotation_sync_material_prices 动态单实例主备去重与毫秒级无缝热接管、温和兼容 dsh-thinking-levels",
+        "公库新增自包含 runtime/bin 闭源运行时的 dsh-quotation-audit-1.1.0.tgz 单文件安装包与跨设备幂等挂载脚本 install-dsh-plugin.ps1，支持 .xls 材价导入、--persist-remote-url 及纯扫描 PDF 150 DPI 视觉桥接"
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-12-14",
+      "highlights": [
+        "首发报价审核技能闭源发行版 v1.0.0：内置 12 维深度报价审核引擎、历史深度学习脱敏基准库与多格式报价表无损解析器",
+        "支持识别左右双区测算表与纯对外正式报价单，精准检出公式硬错误、客户询价与右侧测算规格错配、特材物理密度漏修正、成本倒挂与漏除0.87税点、同表尺寸压力单调性矛盾、计价单位陷阱、材价/余量/特殊工序费偏差及商务条款缺漏",
+        "严格遵循只审不改原则：输出分级审核报告 audit_report.md、结构化 audit_result.json 与只读高亮副本 <原表名>_审核疑点批注.xlsx，绝不覆写员工原表",
+        "支持本地手动/表格导入/远端 URL 同步当期原材料单价（与报价生成技能共享 local_material_prices.json）及对话前自动云端热更新"
+      ]
+    }
+  ]
+}

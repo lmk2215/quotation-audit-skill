@@ -1,0 +1,9 @@
+*.tmp
+*.old
+*.upd
+__pycache__/
+*.py[cod]
+~$*
+.env
+audit_out/
+node_modules/
