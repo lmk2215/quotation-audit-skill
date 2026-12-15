@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "dsh-quotation-audit",
+  "name": "dsh-quotation-audit",
+  "displayName": "报价表 12 维智能审核套件",
+  "version": "1.2.0",
+  "description": "面向销售与报价技术岗位的工业报价表 12 维深度审核插件：进程内直接调用闭源审核引擎（免受限终端沙盒拦截），内置 26,360 条产品基准库，严格只审不改，一次性返回分级疑点报告、原表 SHA-256 零篡改回执与只读高亮批注副本。",
+  "author": "Industrial Quotation Engineering Team",
+  "category": "productivity",
+  "icon": "./icon.svg",
+  "platforms": [
+    "win32"
+  ],
+  "capabilities": {
+    "tools": [
+      "quotation_audit_sheet",
+      "quotation_sync_material_prices"
+    ],
+    "skills": [
+      "quotation-audit"
+    ]
+  }
+}
