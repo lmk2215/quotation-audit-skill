@@ -38,17 +38,27 @@ export function mountSharedMaterialPriceTool(pluginId, registerFn) {
   const reg = getSharedPriceToolRegistry();
   reg.providers.set(pluginId, registerFn);
 
+  if (reg.ownerId === pluginId && typeof reg.disposeTool === 'function') {
+    try { reg.disposeTool(); } catch { /* ignore stale reload */ }
+    reg.ownerId = null;
+    reg.disposeTool = null;
+  }
+
+  let myDisposer = null;
   if (!reg.ownerId) {
     const disposer = registerFn();
+    myDisposer = typeof disposer === 'function' ? disposer : null;
     reg.ownerId = pluginId;
-    reg.disposeTool = typeof disposer === 'function' ? disposer : null;
+    reg.disposeTool = myDisposer;
   }
 
   return () => {
     const currentReg = getSharedPriceToolRegistry();
-    currentReg.providers.delete(pluginId);
+    if (currentReg.providers.get(pluginId) === registerFn) {
+      currentReg.providers.delete(pluginId);
+    }
 
-    if (currentReg.ownerId === pluginId) {
+    if (currentReg.ownerId === pluginId && (!myDisposer || currentReg.disposeTool === myDisposer)) {
       const prevDispose = currentReg.disposeTool;
       currentReg.ownerId = null;
       currentReg.disposeTool = null;

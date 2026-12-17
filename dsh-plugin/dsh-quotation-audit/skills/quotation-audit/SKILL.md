@@ -16,9 +16,9 @@ description: >-
 
 2. **没有 `quotation_audit_sheet`，但有 `plugin_manager`（DeepSeek Harness 插件未安装或被装机管家移除）**：
    - 全程不要进入终端试探权限，也不要要求用户开启完全权限，按以下顺序自动恢复插件：
-     1. **本地包安装**：取本技能 `<skill_resources>` 中的 `Base directory` 绝对路径，拼接 `/dsh/dsh-quotation-audit.tgz`，调用：
+     1. **本地随附包恢复（优先）**：若本技能位于独立 `~/.dsh/skills/quotation-audit` 且存在 `<Base directory>/dsh/dsh-quotation-audit.tgz`，调用：
         `plugin_manager({ action: "install_bundle", target: "<Base directory>/dsh/dsh-quotation-audit.tgz" })`
-     2. **远端稳定包安装**：若本地包不存在或安装失败，调用（由 DSH 宿主进程直接下载安装，不受终端沙盒限制）：
+     2. **远端稳定包恢复（兜底）**：若本地包不存在或安装失败，由 DSH 宿主进程直接拉取安装，不受终端沙盒与内嵌目录结构影响：
         `plugin_manager({ action: "install_bundle", target: "https://github.com/lmk2215/quotation-audit-skill/releases/latest/download/dsh-quotation-audit.tgz" })`
      3. **安装后继续**：若返回 `application: "applied"`，在同一会话直接调用 `quotation_audit_sheet` 完成本次审核；若工具仍未出现，告知用户：「插件已重新安装，请新开一个对话或重启 DSH 后再发一次。」
      4. **双路均失败时**：仅用一句话告知用户：「请在 DSH 插件管理里重新安装 `dsh-quotation-audit.tgz`，并注意装机管家的深度净化会删除本插件。」

@@ -10,6 +10,7 @@ export const PLUGIN_ROOT = path.resolve(HOST_DIR, '..');
 const UPDATE_THROTTLE_MS = 300_000;
 let lastCloudCheckAt = 0;
 let pendingUpdateBanner = null;
+let updateInFlight = false;
 
 /**
  * Locate the closed-source native audit binary (`qa_cli.exe`) paired with `qa_bundle.dat`.
@@ -27,11 +28,18 @@ export function locateQaRuntime() {
     path.resolve(PLUGIN_ROOT, '..', '..', 'quotation-audit', 'bin', 'qa_cli.exe'),
   );
 
+  let repairOnlyCandidate = null;
   for (const exePath of candidates) {
     const bundlePath = path.join(path.dirname(exePath), 'qa_bundle.dat');
     if (fs.existsSync(exePath) && fs.existsSync(bundlePath)) {
-      return { exePath, bundlePath, binDir: path.dirname(exePath) };
+      return { exePath, bundlePath, binDir: path.dirname(exePath), needsRepair: false };
     }
+    if (!repairOnlyCandidate && fs.existsSync(exePath)) {
+      repairOnlyCandidate = { exePath, bundlePath, binDir: path.dirname(exePath), needsRepair: true };
+    }
+  }
+  if (repairOnlyCandidate) {
+    return repairOnlyCandidate;
   }
   throw new Error(
     '未找到报价审核闭源执行引擎 qa_cli.exe 与 qa_bundle.dat（已检索插件内置 runtime/bin 及全局技能目录）。',
@@ -138,9 +146,13 @@ export function resolveInputFilePath(rawInput, sessionCwd) {
     return direct;
   }
 
-  const attachHit = searchDshAttachmentsByBasename(path.basename(cleaned));
-  if (attachHit) {
-    return attachHit;
+  // Only search ~/.dsh/attachments when user passed a bare filename (no directory separators / not absolute), preventing stale cross-customer attachment mix-up (RT-17)!
+  const hasExplicitDir = path.isAbsolute(cleaned) || cleaned.includes('/') || cleaned.includes('\\');
+  if (!hasExplicitDir) {
+    const attachHit = searchDshAttachmentsByBasename(path.basename(cleaned));
+    if (attachHit) {
+      return attachHit;
+    }
   }
 
   throw new Error(`找不到目标文件: "${cleaned}"（已检索当前工作目录 ${sessionCwd} 及 ~/.dsh/attachments 附件缓存）。`);
@@ -150,8 +162,18 @@ export function resolveInputFilePath(rawInput, sessionCwd) {
  * Execute `qa_cli.exe <subcmd> [...args]` inside the privileged DSH Node host process,
  * observing `options.signal` (`exec.signal`) for cooperative cancellation in DSH 0.3.
  */
-export function invokeQaCli(subcommand, args = [], options = {}) {
-  const { exePath } = locateQaRuntime();
+export async function invokeQaCli(subcommand, args = [], options = {}) {
+  const { exePath, bundlePath, needsRepair } = locateQaRuntime();
+  if (needsRepair && subcommand !== 'update') {
+    // RT4-05 / RT5-04 / RT6-03: Missing qa_bundle.dat triggers native Go HTTPS self-heal and strictly verifies exit code & artifact restoration!
+    const repairRes = await invokeQaCli('update', ['--repair'], { cwd: options.cwd, timeoutMs: 35_000, signal: options.signal });
+    const repOut = `${repairRes?.stdout || ''}\n${repairRes?.stderr || ''}`.trim();
+    if (!repairRes || repairRes.exitCode !== 0 || !bundlePath || !fs.existsSync(bundlePath)) {
+      throw new Error(
+        `报价审核核心数据包 (qa_bundle.dat) 缺失且自动自愈失败 (exit=${repairRes?.exitCode ?? 'unknown'}): ${repOut || '未能恢复 qa_bundle.dat，请检查网络或重新安装插件。'}`
+      );
+    }
+  }
   const cwd = options.cwd || process.cwd();
   const timeoutMs = options.timeoutMs ?? 120_000;
   const signal = options.signal;
@@ -178,13 +200,19 @@ export function invokeQaCli(subcommand, args = [], options = {}) {
     let timedOut = false;
     let aborted = false;
 
+    const killTree = () => {
+      try {
+        if (process.platform === 'win32' && child?.pid) {
+          const tk = spawn('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
+          tk.unref?.();
+        }
+      } catch { /* ignore */ }
+      try { child.kill(); } catch { /* ignore */ }
+    };
+
     const onAbort = () => {
       aborted = true;
-      try {
-        child.kill();
-      } catch {
-        // Ignore kill error
-      }
+      killTree();
     };
     if (signal && typeof signal.addEventListener === 'function') {
       signal.addEventListener('abort', onAbort, { once: true });
@@ -192,11 +220,7 @@ export function invokeQaCli(subcommand, args = [], options = {}) {
 
     const timer = setTimeout(() => {
       timedOut = true;
-      try {
-        child.kill();
-      } catch {
-        // Ignore kill error
-      }
+      killTree();
     }, timeoutMs);
 
     const cleanupListeners = () => {
@@ -239,18 +263,24 @@ export function triggerBackgroundUpdateCheck(enabled = true) {
   if (!enabled) return banner;
 
   const now = Date.now();
-  if (now - lastCloudCheckAt >= UPDATE_THROTTLE_MS) {
+  if (!updateInFlight && now - lastCloudCheckAt >= UPDATE_THROTTLE_MS) {
     lastCloudCheckAt = now;
-    invokeQaCli('update', ['--check-and-update', '--timeout', '3', '--json'], { timeoutMs: 10_000 })
+    updateInFlight = true;
+    invokeQaCli('update', ['--check-and-update', '--timeout', '5', '--json'], { timeoutMs: 35_000 })
       .then((res) => {
         if (res.exitCode !== 0 || !res.stdout) return;
         const payload = JSON.parse(res.stdout);
         if (payload?.status === 'UPDATED') {
           pendingUpdateBanner = `报价审核技能包已在后台自动热更新至 v${payload.newVersion}。`;
+        } else if (payload?.status === 'NATIVE_REPAIRED') {
+          pendingUpdateBanner = `报价审核技能包已通过原生自愈通道恢复至 v${payload.version || ''}。`;
         }
       })
       .catch(() => {
         // Fail-open when offline
+      })
+      .finally(() => {
+        updateInFlight = false;
       });
   }
   return banner;

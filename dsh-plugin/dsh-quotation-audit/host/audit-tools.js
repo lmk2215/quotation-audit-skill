@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import path from 'node:path';
 import {
   invokeQaCli,
@@ -152,8 +153,12 @@ export function buildQuotationAuditSheetTool(pluginConfig = {}) {
         return { ok: false, error: msg, rendered: msg };
       }
 
-      const rawOut = typeof args?.outputDir === 'string' && args.outputDir.trim() ? args.outputDir.trim() : './报价审核报告';
-      const outputDir = path.isAbsolute(rawOut) ? path.normalize(rawOut) : path.resolve(sessionCwd, rawOut);
+      const rawOut = typeof args?.outputDir === 'string' && args.outputDir.trim() ? args.outputDir.trim() : '';
+      const safeStem = path.basename(inputPath, path.extname(inputPath)).replace(/[\\/:*?"<>|]+/g, '_').slice(0, 48) || 'sheet';
+      const pathHash = crypto.createHash('sha256').update(path.resolve(inputPath).toLowerCase()).digest('hex').slice(0, 8);
+      const outputDir = rawOut
+        ? (path.isAbsolute(rawOut) ? path.normalize(rawOut) : path.resolve(sessionCwd, rawOut))
+        : path.resolve(sessionCwd, '报价审核报告', `${safeStem}_${pathHash}_审核报告`);
 
       let cliRes;
       try {

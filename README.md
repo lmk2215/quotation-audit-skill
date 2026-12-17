@@ -1,4 +1,4 @@
-# 智能报价表多维审核与疑点诊断技能包（闭源二进制发行版 v1.3.0）
+# 智能报价表多维审核与疑点诊断技能包（闭源二进制发行版 v1.3.1）
 
 > **🔒 闭源专有软件声明（Proprietary Binary Distribution — All Rights Reserved）**：
 > 本仓库仅提供经过原生机器码编译与 AES-256-GCM 加密封装的**闭源可执行组件**（`bin/qa_cli.exe` + `bin/qa_bundle.dat` 及 DeepSeek Harness 0.3+ 原生宿主插件 `dsh-quotation-audit`），供公司内部授权员工及其 AI 智能体拉取安装与自动热更新。本项目**非开源项目**，不包含明文源码，保留全部著作权与商业秘密权利（详见 [LICENSE](./LICENSE)）。
@@ -14,7 +14,7 @@
    - 专为 `dsh 0.3.0+` 沙盒架构优化：移除冗余推理升档与提示词干扰，`quotation_audit_sheet` 单次调用直接返回精炼的审核总览表与分级疑点定稿，响应更快、思考开销显著降低；
    - **插件缺失无终端自动自愈**：若插件被第三方清理工具移除，技能支持在对话中通过 `plugin_manager` 自动从本地随附离线包 `quotation-audit/dsh/dsh-quotation-audit.tgz` 或远端稳定地址 `https://github.com/lmk2215/quotation-audit-skill/releases/latest/download/dsh-quotation-audit.tgz` 恢复安装；
    - **共享材价工具主备协同**：`quotation_sync_material_prices` 支持与『智能报价生成插件』动态单实例主备协同去重，与黑湖销售插件三技能任意组合零冲突共存。
-3. **12 维工业级深度审核引擎（内嵌 26,360 条标准产品基准库）**：
+3. **12 维工业级深度审核引擎（内嵌 26,069 条标准产品基准库）**：
    - **公式与汇总防呆**：检出 `#REF!/#DIV/0!/#VALUE!/#NAME?/#NUM!`、正式报价列 `#N/A`、拖拽串行错位引用、`单价×数量≠合价`、`SUM/SUBTOTAL` 汇总漏行与错列；
    - **左右双区规格错配识别**：自动比对左侧客户询价原文与右侧查表/手算参数（材质、密封面、类型、壁厚、压力、弯头半径、无缝/焊制、`≥26"` 大法兰 `B16.47A/B` 系列混淆及大口径 `SO` `BS 3293` 标注）；
    - **特材重量系数与阶梯计价核查**：覆盖双相钢、超级奥氏体、镍基合金、白铜、钛材重量系数、分材质废料扣减常数、10 档锻打费阶梯、固溶费、外径 `≥1800mm` 系数、八字盲板分段计价与孔板法兰钻孔费；
@@ -35,7 +35,7 @@
    powershell -NoProfile -ExecutionPolicy Bypass -File .\dsh-plugin\dsh-quotation-audit\scripts\install-dsh-plugin.ps1
    ```
 2. **或在 DSH「插件管理」导入单文件 `.tgz` 包**：
-   直接导入无版本号稳定包 `dsh-plugin/dsh-quotation-audit.tgz`（或带版本号包 `dsh-plugin/dsh-quotation-audit-1.3.0.tgz`），包内已自包含 `runtime/bin/qa_cli.exe` 与 `qa_bundle.dat`。
+   直接导入无版本号稳定包 `dsh-plugin/dsh-quotation-audit.tgz`（或带版本号包 `dsh-plugin/dsh-quotation-audit-1.3.1.tgz`），包内已自包含 `runtime/bin/qa_cli.exe` 与 `qa_bundle.dat`。
 
 > **⚠️ 关于「装机管家 (`dsh-starter-suite`)」深度净化的注意事项**：
 > 第三方插件「装机管家」的「深度净化 (`reset-to-curated`)」功能会将非官方白名单插件从 `desktop` 配置中移除。若执行深度净化后发现 `quotation_audit_sheet` 原生工具消失，可通过以下任一方式快速恢复：
@@ -63,7 +63,7 @@
 ├── 报价审核skills_最终分发包.zip                    # 员工一键下载离线分发压缩包
 ├── dsh-plugin/
 │   ├── dsh-quotation-audit.tgz                     # 无版本号稳定别名包（供 releases/latest/download 与自动自愈拉取）
-│   ├── dsh-quotation-audit-1.3.0.tgz         # 带版本号归档离线安装包
+│   ├── dsh-quotation-audit-1.3.1.tgz         # 带版本号归档离线安装包
 │   └── dsh-quotation-audit/                        # DeepSeek Harness 0.3+ 原生宿主插件目录
 │       ├── package.json
 │       ├── dsh.plugin.json
@@ -79,7 +79,7 @@
     │   └── dsh-quotation-audit.tgz                 # 随技能附带的本地离线自愈插件包
     ├── bin/
     │   ├── qa_cli.exe                              # 原生编译闭源执行引擎 (Windows x64)
-    │   └── qa_bundle.dat                           # AES-256-GCM 加密核心与内嵌 26,360 条知识库
+    │   └── qa_bundle.dat                           # AES-256-GCM 加密核心与内嵌 26,069 条知识库
     └── scripts/
         ├── qa_update.py                            # 云端版本检查、热更新与 DSH 挂载自动修复入口
         ├── qa_price_sync.py                        # 本地/远端当期材料单价同步管理入口

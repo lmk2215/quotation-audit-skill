@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -45,21 +45,22 @@ function sleepSync(ms) {
 
 function withDshInstallLock(dshHome, fn) {
   fs.mkdirSync(dshHome, { recursive: true });
-  const lockDir = path.join(dshHome, '.mtsco-plugin-installer.lock');
+  // Unified lock filename & exclusive file lock protocol matching dsh-quotation-generator (RT-17)
+  const lockFile = path.join(dshHome, '.mtsco-plugin-install.lock');
   const deadline = Date.now() + 20_000;
-  let acquired = false;
+  let fd = null;
 
   while (Date.now() < deadline) {
     try {
-      fs.mkdirSync(lockDir);
-      fs.writeFileSync(path.join(lockDir, 'owner.txt'), `${PLUGIN_ID}:${process.pid}:${Date.now()}`, 'utf8');
-      acquired = true;
+      fd = fs.openSync(lockFile, 'wx');
+      fs.writeFileSync(fd, `${PLUGIN_ID}:${process.pid}:${Date.now()}\n`, 'utf8');
       break;
-    } catch {
+    } catch (err) {
+      if (err?.code !== 'EEXIST') throw err;
       try {
-        const st = fs.statSync(lockDir);
+        const st = fs.statSync(lockFile);
         if (Date.now() - st.mtimeMs > 25_000) {
-          fs.rmSync(lockDir, { recursive: true, force: true });
+          fs.rmSync(lockFile, { recursive: true, force: true });
           continue;
         }
       } catch {
@@ -69,16 +70,14 @@ function withDshInstallLock(dshHome, fn) {
     }
   }
 
+  if (fd === null) {
+    throw new Error(`等待插件安装排他锁超时 (>20s): ${lockFile}，已拒绝无锁并发写入！`);
+  }
   try {
     return fn();
   } finally {
-    if (acquired) {
-      try {
-        fs.rmSync(lockDir, { recursive: true, force: true });
-      } catch {
-        // Ignore lock cleanup failure
-      }
-    }
+    try { fs.closeSync(fd); } catch { /* ignore */ }
+    try { fs.unlinkSync(lockFile); } catch { /* ignore */ }
   }
 }
 
@@ -274,6 +273,13 @@ function syncStandaloneDshSkill(dshHome, pluginDestDir, uninstall) {
     if (fs.existsSync(runtimeVer)) {
       fs.copyFileSync(runtimeVer, path.join(skillDestDir, 'VERSION.json'));
     }
+    // Also emit thin 5-line CLI forwarder wrappers in scripts/ so CLI fallback works after standalone .tgz install (RT-17)
+    const scriptsDir = path.join(skillDestDir, 'scripts');
+    fs.mkdirSync(scriptsDir, { recursive: true });
+    for (const [sub, fn] of [['update', 'qa_update.py'], ['price_sync', 'qa_price_sync.py'], ['intake', 'qa_intake.py'], ['audit', 'qa_audit.py']]) {
+      const wrapperSrc = `# -*- coding: utf-8 -*-\n# Closed-Source Binary CLI Entry Wrapper\nimport os, subprocess, sys\n_CLI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'bin', 'qa_cli.exe')\nsys.exit(subprocess.call([_CLI, '${sub}', *sys.argv[1:]]))\n`;
+      fs.writeFileSync(path.join(scriptsDir, fn), wrapperSrc, 'utf8');
+    }
   }
 
   // Ensure `~/.dsh/skills/quotation-audit/dsh/dsh-quotation-audit.tgz` is present for offline self-healing
@@ -294,18 +300,60 @@ function maybeRestartDshDesktop(restartRequested) {
   if (!restartRequested || process.platform !== 'win32') {
     return false;
   }
-  const localAppData = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
-  // Compatible with unpacked DSH 0.3+ install locations (zero reliance on legacy app.asar)
-  const candidates = [
-    path.join(localAppData, 'Programs', 'deepseek-harness', 'DeepSeek Harness.exe'),
-    path.join(localAppData, 'Programs', 'DeepSeek Harness', 'DeepSeek Harness.exe'),
-    'D:\\DeepSeek Harness\\DeepSeek Harness.exe',
+  // RT16-08: Never trust forged env vars, personal drive letters, unsigned user-writable folders, or shell invocation!
+  const osHome = os.homedir();
+  const sysRoot = 'C:\\Windows\\System32';
+  const protectedExes = [
     'C:\\Program Files\\DeepSeek Harness\\DeepSeek Harness.exe',
+    'C:\\Program Files (x86)\\DeepSeek Harness\\DeepSeek Harness.exe',
   ];
-  const exe = candidates.find((p) => fs.existsSync(p));
-  spawnSync('taskkill', ['/F', '/IM', 'DeepSeek Harness.exe'], { windowsHide: true, stdio: 'ignore' });
+  const userExes = [
+    path.join(osHome, 'AppData', 'Local', 'Programs', 'deepseek-harness', 'DeepSeek Harness.exe'),
+    path.join(osHome, 'AppData', 'Local', 'Programs', 'DeepSeek Harness', 'DeepSeek Harness.exe'),
+  ];
+  const hasRealDshLayout = (p) => {
+    try {
+      const st = fs.statSync(p);
+      if (!st.isFile() || st.size < 1048576) return false;
+      const fd = fs.openSync(p, 'r');
+      const hdr = Buffer.alloc(2);
+      fs.readSync(fd, hdr, 0, 2, 0);
+      fs.closeSync(fd);
+      if (hdr[0] !== 0x4d || hdr[1] !== 0x5a) return false;
+      const appDir = path.join(path.dirname(p), 'resources', 'app');
+      const pkg = path.join(appDir, 'package.json');
+      const asar = path.join(path.dirname(p), 'resources', 'app.asar');
+      if (fs.existsSync(asar) && fs.statSync(asar).size >= 4096) return true;
+      if (fs.existsSync(pkg)) {
+        const meta = JSON.parse(fs.readFileSync(pkg, 'utf8'));
+        return Boolean(meta && meta.main && fs.existsSync(path.join(appDir, String(meta.main))));
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  };
+  const hasValidAuthenticode = (p) => {
+    try {
+      const psExe = path.join(sysRoot, 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+      const r = spawnSync(psExe, ['-NoProfile', '-Command', '(Get-AuthenticodeSignature -LiteralPath $env:_DSH_CHK).Status'], {
+        env: { ...process.env, _DSH_CHK: p },
+        encoding: 'utf8',
+        windowsHide: true,
+        timeout: 8000,
+      });
+      return r.status === 0 && String(r.stdout || '').trim() === 'Valid';
+    } catch {
+      return false;
+    }
+  };
+  const exe =
+    protectedExes.find((p) => hasRealDshLayout(p)) ||
+    userExes.find((p) => hasRealDshLayout(p) && hasValidAuthenticode(p));
   if (exe) {
-    spawnSync('cmd.exe', ['/c', 'start', '""', exe], { windowsHide: true, stdio: 'ignore' });
+    spawnSync(path.join(sysRoot, 'taskkill.exe'), ['/F', '/IM', 'DeepSeek Harness.exe'], { windowsHide: true, stdio: 'ignore' });
+    const child = spawn(exe, [], { detached: true, stdio: 'ignore', windowsHide: false });
+    child.unref();
     return true;
   }
   return false;
