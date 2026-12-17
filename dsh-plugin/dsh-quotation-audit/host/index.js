@@ -1,6 +1,11 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildQuotationAuditSheetTool, buildSharedMaterialPriceSyncTool } from './audit-tools.js';
 import { registerBundledAuditSkill } from './bundled-skill-provider.js';
+import { bootstrapRestartGateOnPluginLoad } from './restart-gate.js';
 import { mountSharedMaterialPriceTool } from './shared-price-arbitrator.js';
+
+const PLUGIN_ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export const name = 'dsh-quotation-audit';
 export const inject = ['tools'];
@@ -16,13 +21,20 @@ const ROUTING_CONTRACT_TEXT = [
   '- 查询或更新当期材料价格、废料价与汇率：直接调用 `quotation_sync_material_prices`。',
   '- 已签章销售合同建黑湖编码或录单：交给 `blacklake_*` 工具。',
   '- 回复用户时直接按工具返回的表格与结论整理，不需要补充额外的分析、把握度或复核建议。',
+  '- 若工具返回 `[DSH_RESTART_REQUIRED]`，说明插件已更新尚未重启生效：必须立即中止并直接告知用户完全退出并重启 DeepSeek Harness，严禁尝试通过终端命令或其他工具绕过。',
 ].join('\n');
 
 export function apply(ctx, rawConfig = {}) {
+  const restartGateState = bootstrapRestartGateOnPluginLoad({
+    pluginId: name,
+    displayName: '报价审核 (dsh-quotation-audit)',
+    pluginDir: PLUGIN_ROOT_DIR,
+  });
   const config = {
     injectRoutingContract: true,
     autoUpdateCheck: true,
     ...rawConfig,
+    restartGateState,
   };
 
   // 1. Register exclusive core tool: `quotation_audit_sheet`

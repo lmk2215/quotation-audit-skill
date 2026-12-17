@@ -1,4 +1,4 @@
-# 智能报价表多维审核与疑点诊断技能包（闭源二进制发行版 v1.3.1）
+# 智能报价表多维审核与疑点诊断技能包（闭源二进制发行版 v1.3.2）
 
 > **🔒 闭源专有软件声明（Proprietary Binary Distribution — All Rights Reserved）**：
 > 本仓库仅提供经过原生机器码编译与 AES-256-GCM 加密封装的**闭源可执行组件**（`bin/qa_cli.exe` + `bin/qa_bundle.dat` 及 DeepSeek Harness 0.3+ 原生宿主插件 `dsh-quotation-audit`），供公司内部授权员工及其 AI 智能体拉取安装与自动热更新。本项目**非开源项目**，不包含明文源码，保留全部著作权与商业秘密权利（详见 [LICENSE](./LICENSE)）。
@@ -35,7 +35,7 @@
    powershell -NoProfile -ExecutionPolicy Bypass -File .\dsh-plugin\dsh-quotation-audit\scripts\install-dsh-plugin.ps1
    ```
 2. **或在 DSH「插件管理」导入单文件 `.tgz` 包**：
-   直接导入无版本号稳定包 `dsh-plugin/dsh-quotation-audit.tgz`（或带版本号包 `dsh-plugin/dsh-quotation-audit-1.3.1.tgz`），包内已自包含 `runtime/bin/qa_cli.exe` 与 `qa_bundle.dat`。
+   直接导入无版本号稳定包 `dsh-plugin/dsh-quotation-audit.tgz`（或带版本号包 `dsh-plugin/dsh-quotation-audit-1.3.2.tgz`），包内已自包含 `runtime/bin/qa_cli.exe` 与 `qa_bundle.dat`。
 
 > **⚠️ 关于「装机管家 (`dsh-starter-suite`)」深度净化的注意事项**：
 > 第三方插件「装机管家」的「深度净化 (`reset-to-curated`)」功能会将非官方白名单插件从 `desktop` 配置中移除。若执行深度净化后发现 `quotation_audit_sheet` 原生工具消失，可通过以下任一方式快速恢复：
@@ -63,7 +63,7 @@
 ├── 报价审核skills_最终分发包.zip                    # 员工一键下载离线分发压缩包
 ├── dsh-plugin/
 │   ├── dsh-quotation-audit.tgz                     # 无版本号稳定别名包（供 releases/latest/download 与自动自愈拉取）
-│   ├── dsh-quotation-audit-1.3.1.tgz         # 带版本号归档离线安装包
+│   ├── dsh-quotation-audit-1.3.2.tgz         # 带版本号归档离线安装包
 │   └── dsh-quotation-audit/                        # DeepSeek Harness 0.3+ 原生宿主插件目录
 │       ├── package.json
 │       ├── dsh.plugin.json

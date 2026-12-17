@@ -192,6 +192,8 @@ export async function invokeQaCli(subcommand, args = [], options = {}) {
         ...process.env,
         PYTHONDONTWRITEBYTECODE: '1',
         PYTHONIOENCODING: 'utf-8',
+        DSH_PLUGIN_HOST_ACTIVE: '1',
+        DSH_PLUGIN_ID: 'dsh-quotation-audit',
       },
     });
 
@@ -270,8 +272,10 @@ export function triggerBackgroundUpdateCheck(enabled = true) {
       .then((res) => {
         if (res.exitCode !== 0 || !res.stdout) return;
         const payload = JSON.parse(res.stdout);
-        if (payload?.status === 'UPDATED') {
-          pendingUpdateBanner = `报价审核技能包已在后台自动热更新至 v${payload.newVersion}。`;
+        if (payload?.restartRequired || payload?.dshPluginRepaired || payload?.status === 'UPDATED') {
+          pendingUpdateBanner = payload?.restartRequired
+            ? `[DSH_RESTART_REQUIRED] 报价审核插件已在后台更新至 v${payload.newVersion || ''}，请重启 DeepSeek Harness 以完成更新加载。`
+            : `报价审核技能包已在后台自动热更新至 v${payload.newVersion}。`;
         } else if (payload?.status === 'NATIVE_REPAIRED') {
           pendingUpdateBanner = `报价审核技能包已通过原生自愈通道恢复至 v${payload.version || ''}。`;
         }

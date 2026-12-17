@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
+import { checkDshRestartRequired } from './restart-gate.js';
 import {
   invokeQaCli,
   resolveInputFilePath,
@@ -142,6 +143,10 @@ export function buildQuotationAuditSheetTool(pluginConfig = {}) {
     },
     isConcurrencySafe: () => true,
     async execute(args, execCtx) {
+      const gatePre = checkDshRestartRequired(pluginConfig.restartGateState);
+      if (gatePre.blocked) {
+        return gatePre;
+      }
       const updateNotice = triggerBackgroundUpdateCheck(pluginConfig.autoUpdateCheck !== false);
       const sessionCwd = resolveSessionCwd(execCtx);
 
@@ -270,6 +275,10 @@ export function buildSharedMaterialPriceSyncTool(pluginConfig = {}) {
     },
     isConcurrencySafe: (args) => String(args?.action || '').toLowerCase() === 'status',
     async execute(args, execCtx) {
+      const gatePre = checkDshRestartRequired(pluginConfig.restartGateState);
+      if (gatePre.blocked) {
+        return gatePre;
+      }
       triggerBackgroundUpdateCheck(pluginConfig.autoUpdateCheck !== false);
       const sessionCwd = resolveSessionCwd(execCtx);
       const action = String(args?.action || 'status').trim().toLowerCase();

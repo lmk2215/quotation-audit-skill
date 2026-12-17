@@ -3,6 +3,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { writeRestartRequiredMarker } from '../host/restart-gate.js';
 import { fileURLToPath } from 'node:url';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -371,6 +372,12 @@ function main() {
         copyTreeClean(siblingBinDir, runtimeBinDir);
       }
       copyTreeClean(PLUGIN_SRC_DIR, pluginDestDir);
+      writeRestartRequiredMarker({
+        pluginDir: pluginDestDir,
+        pluginId: PLUGIN_ID,
+        displayName: '报价审核 (dsh-quotation-audit)',
+        reason: '插件已完成安装/更新，在重启 DeepSeek Harness 完成重载前拒绝使用该技能',
+      });
     }
 
     const profileResults = PROFILES.map((prof) =>
