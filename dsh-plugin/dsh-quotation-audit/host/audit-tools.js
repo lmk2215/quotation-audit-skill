@@ -40,6 +40,9 @@ function normalizeKvPairsInput(raw) {
  */
 function formatAuditFinalDraft({ inputPath, auditPayload, reportMdPath, annotatedXlsxPath, updateNotice }) {
   const counts = auditPayload?.summaryCounts || { total: 0, critical: 0, warning: 0, advisory: 0 };
+  const pCounts = auditPayload?.priorityCounts || { p0: counts.critical, p1: counts.warning, p2: counts.advisory, total: counts.total };
+  const totalImpactRmb = Number(auditPayload?.totalEstimatedImpactRmb || 0);
+  const checklist10s = Array.isArray(auditPayload?.actionChecklist10s) ? auditPayload.actionChecklist10s : [];
   const mp = auditPayload?.materialPriceBaseline || {};
   const rates = mp.exchangeRates || {};
   const findings = Array.isArray(auditPayload?.findings) ? auditPayload.findings : [];
@@ -59,7 +62,8 @@ function formatAuditFinalDraft({ inputPath, auditPayload, reportMdPath, annotate
     `| 待审报价表 | \`${escapeMdCell(fileName)}\` |`,
     `| 原表保护状态 | 未修改原表（SHA-256 校验一致） |`,
     `| 基准材价来源 | \`${escapeMdCell(mp.source || 'builtin_2026')}\`（USD=${escapeMdCell(rates.USD ?? '-')}, EUR=${escapeMdCell(rates.EUR ?? '-')}） |`,
-    `| 疑点分级统计 | 共 **${counts.total}** 项（🔴 高危必查 **${counts.critical}** 项 ｜ 🟠 规格与计价偏差 **${counts.warning}** 项 ｜ 🟡 商务与优化建议 **${counts.advisory}** 项） |`,
+    `| 疑点分级统计 | 共 **${counts.total}** 项（🔴 P0阻断 **${pCounts.p0}** 项 ｜ 🟠 P1警告 **${pCounts.p1}** 项 ｜ 🟡 P2提示 **${pCounts.p2}** 项） |`,
+    `| 预计影响金额合计 | **¥${totalImpactRmb.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} RMB** |`,
     '',
   );
 
@@ -76,6 +80,26 @@ function formatAuditFinalDraft({ inputPath, auditPayload, reportMdPath, annotate
   if (findings.length === 0) {
     lines.push('未检出异常疑点，表内公式、规格匹配、特材系数、单调性与商务条款均符合规范。', '');
   } else {
+    if (checklist10s.length > 0) {
+      lines.push(
+        `#### ⚡ 分级疑点 10 秒处置清单（P0阻断 ${pCounts.p0} ｜ P1警告 ${pCounts.p1} ｜ P2提示 ${pCounts.p2}）`,
+        '',
+        '| 级别 | 行号/位置 | 原值 | 建议修正值 | 预计影响金额(RMB) | 核对依据 |',
+        '| :---: | :--- | :--- | :--- | ---: | :--- |',
+      );
+      for (const ck of checklist10s.slice(0, 25)) {
+        const impTxt = typeof ck.impactAmountRmb === 'number' && ck.impactAmountRmb > 0
+          ? `¥${ck.impactAmountRmb.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+          : '-';
+        lines.push(
+          `| **${escapeMdCell(ck.priorityLabel || ck.priority)}** | ${escapeMdCell(ck.location)} | ${escapeMdCell(ck.currentValue)} | ${escapeMdCell(ck.suggestedFix)} | ${impTxt} | ${escapeMdCell(ck.basis)} |`,
+        );
+      }
+      if (checklist10s.length > 25) {
+        lines.push(`| ... | 其余 ${checklist10s.length - 25} 项详见完整审核报告与批注副本 | - | - | - | - |`);
+      }
+      lines.push('');
+    }
     const groups = [
       { key: 'CRITICAL', title: '#### 🔴 高危必查疑点' },
       { key: 'WARNING', title: '#### 🟠 规格与计价偏差' },
@@ -212,6 +236,9 @@ export function buildQuotationAuditSheetTool(pluginConfig = {}) {
         sourceFileSha256: auditPayload?.sourceFileSha256 || '',
         verdict: auditPayload?.verdict || '',
         summaryCounts: counts,
+        priorityCounts: auditPayload?.priorityCounts || { p0: counts.critical, p1: counts.warning, p2: counts.advisory, total: counts.total },
+        totalEstimatedImpactRmb: Number(auditPayload?.totalEstimatedImpactRmb || 0),
+        actionChecklist10s: Array.isArray(auditPayload?.actionChecklist10s) ? auditPayload.actionChecklist10s : [],
         outputs: {
           outDir: outputs.outDir || outputDir,
           reportMd: reportMdPath,
