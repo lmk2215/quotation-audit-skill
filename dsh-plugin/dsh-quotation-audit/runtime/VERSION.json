@@ -1,6 +1,6 @@
 {
   "skillName": "quotation-audit",
-  "version": "1.3.4",
+  "version": "1.3.5",
   "updatedAt": "2026-12-25",
   "license": "Proprietary - All Rights Reserved (Public for Authorized Agent Sync Only, Not Open Source)",
   "repoOwner": "lmk2215",
@@ -11,6 +11,13 @@
   "zipDownloadUrl": "https://codeload.github.com/lmk2215/quotation-audit-skill/zip/refs/heads/main",
   "stableDshTarballUrl": "https://github.com/lmk2215/quotation-audit-skill/releases/latest/download/dsh-quotation-audit.tgz",
   "changelog": [
+    {
+      "version": "1.3.5",
+      "date": "2026-12-25",
+      "highlights": [
+        "加固12类复杂异构报价表解析并修复欧式小数与跨页重复表头问题"
+      ]
+    },
     {
       "version": "1.3.4",
       "date": "2026-12-25",
@@ -79,18 +86,18 @@
   ],
   "integrity": {
     "cliExeSha256": "7edf79a364b9fc2b114dc9e96de0c2d5284c064485d0b66bd1fd626f5d4b2e1f",
-    "bundleSha256": "90928a9de69ce287c59f14e60c4b3a0f70a7ec3c5e04321a4ad35cf7e756d33c",
+    "bundleSha256": "e68d6b6074db9f9baa707e97da1d3eb3e85ca45a8714c60d156b7511aca98cbe",
     "filesSha256": {
       ".gitignore": "2a1e89dade5eae91b88dabeeda50af191072671a14ac37aba021d0419193acc7",
       "LICENSE": "3d551485be2be215b07cb42699bc80e54f5f1f94c9a0aca59357282e0203b503",
-      "README.md": "69560dab4535f7cd9851f34c84ef59d62eccf912a3828b56995029459a079904",
-      "dsh-plugin/dsh-quotation-audit-1.3.4.tgz": "78c71357fc58f422fe8909909eeeaf6309924d42c77d7bed8e8d535e2fb6685f",
-      "dsh-plugin/dsh-quotation-audit.tgz": "78c71357fc58f422fe8909909eeeaf6309924d42c77d7bed8e8d535e2fb6685f",
+      "README.md": "b23f79fb0710817b10e06645df0260d518dc103680c2ebdb8efdf34d61d24b08",
+      "dsh-plugin/dsh-quotation-audit-1.3.5.tgz": "3b4af83b97fe8fa89df946e3b122fa6b6819a494a68e8c1a8367832f35c07aba",
+      "dsh-plugin/dsh-quotation-audit.tgz": "3b4af83b97fe8fa89df946e3b122fa6b6819a494a68e8c1a8367832f35c07aba",
       "dsh-plugin/dsh-quotation-audit/README.md": "fe9a3cd58ba198f9ec28d90a89b0ac90a39695fe33097b121e85098cb1bf3c1b",
       "dsh-plugin/dsh-quotation-audit/cordis.patch.yml": "0f60f90bd07b2eccf35f5c5a43ed1710f11111801723c4100eac9318babbc943",
-      "dsh-plugin/dsh-quotation-audit/dsh.plugin.json": "d415c73ec154b75e220f7f0308b87d77377264d2f7b011e040a3a755da991a2b",
+      "dsh-plugin/dsh-quotation-audit/dsh.plugin.json": "8a326a932b69f024281d6f81f1c9dd516d5848e572426a88cae1e4575c224ef4",
       "dsh-plugin/dsh-quotation-audit/icon.svg": "c285b485be9a6b89af4a728f8af674abfff7a0ed06fc0267418908483382eb0e",
-      "dsh-plugin/dsh-quotation-audit/package.json": "3bd0247491ae3f9e656f63895fc3b19dc0664c98c5206b2c155b205c58b6e358",
+      "dsh-plugin/dsh-quotation-audit/package.json": "2d0c7c925f1c4964cc0f65826dab072885184c361b9d9bc0c299d385fb236f40",
       "dsh-plugin/dsh-quotation-audit/host/audit-tools.js": "f82395977913c3e678ef185d5e6a7a8d20c1a4c719a3426bf4a9caeb2e54bfca",
       "dsh-plugin/dsh-quotation-audit/host/bundled-skill-provider.js": "57a52e11d89b478e695b134de32570a92cfb1edbed3943aeb074504c99b9f994",
       "dsh-plugin/dsh-quotation-audit/host/index.js": "40d27b2bb6fa1cf328e2a59ebf04637e7699265f5049c9d97c25efbb465c3f52",
@@ -98,21 +105,21 @@
       "dsh-plugin/dsh-quotation-audit/host/runtime-bridge.js": "81692000c20cc10fbdc1bab1cd58fc01b439911140c36f3e30fc3cbc03beb5a8",
       "dsh-plugin/dsh-quotation-audit/host/shared-price-arbitrator.js": "14d33ec5c27da001a060b830a0ae1875bf9b6c7c466ac53872332d4b2601e8f0",
       "dsh-plugin/dsh-quotation-audit/runtime/bin/deps_sha256.lock": "42df78d1bb4d91fcb05088f056cb1d374c58a117f9aa0ad21ae753685ce7c299",
-      "dsh-plugin/dsh-quotation-audit/runtime/bin/qa_bundle.dat": "90928a9de69ce287c59f14e60c4b3a0f70a7ec3c5e04321a4ad35cf7e756d33c",
+      "dsh-plugin/dsh-quotation-audit/runtime/bin/qa_bundle.dat": "e68d6b6074db9f9baa707e97da1d3eb3e85ca45a8714c60d156b7511aca98cbe",
       "dsh-plugin/dsh-quotation-audit/runtime/bin/qa_cli.exe": "7edf79a364b9fc2b114dc9e96de0c2d5284c064485d0b66bd1fd626f5d4b2e1f",
       "dsh-plugin/dsh-quotation-audit/scripts/install-dsh-plugin.mjs": "27754353dc525a5c28066ca50bc37a1bd03393ebc8f90232b49bb13c0ae5e3a1",
       "dsh-plugin/dsh-quotation-audit/scripts/install-dsh-plugin.ps1": "c2fceb0b3a757a6acc02fc83db2816562eb0caef2c99e2d6ccd59bde9148a30e",
       "dsh-plugin/dsh-quotation-audit/skills/quotation-audit/SKILL.md": "c712f44a98c77b5dc88443360171586b410ecfcd9c0ac03195eb9af6b9639a72",
       "quotation-audit/SKILL.md": "ea1c069be16bfb68cbedbf64661a9b699d2a04c55bda8ecfcc684d92d1621230",
       "quotation-audit/bin/deps_sha256.lock": "42df78d1bb4d91fcb05088f056cb1d374c58a117f9aa0ad21ae753685ce7c299",
-      "quotation-audit/bin/qa_bundle.dat": "90928a9de69ce287c59f14e60c4b3a0f70a7ec3c5e04321a4ad35cf7e756d33c",
+      "quotation-audit/bin/qa_bundle.dat": "e68d6b6074db9f9baa707e97da1d3eb3e85ca45a8714c60d156b7511aca98cbe",
       "quotation-audit/bin/qa_cli.exe": "7edf79a364b9fc2b114dc9e96de0c2d5284c064485d0b66bd1fd626f5d4b2e1f",
-      "quotation-audit/dsh/dsh-quotation-audit.tgz": "78c71357fc58f422fe8909909eeeaf6309924d42c77d7bed8e8d535e2fb6685f",
+      "quotation-audit/dsh/dsh-quotation-audit.tgz": "3b4af83b97fe8fa89df946e3b122fa6b6819a494a68e8c1a8367832f35c07aba",
       "quotation-audit/scripts/qa_audit.py": "e0d8b3b0f8f076bd0636f9d057d8c6a3b36ce9f8c7a2e1ea56f53654460daee5",
       "quotation-audit/scripts/qa_intake.py": "730c318a082d49168e8c86f18aeb1abfc9efc4084cc972b0cb1bee906670c82e",
       "quotation-audit/scripts/qa_price_sync.py": "e0d8719dc73380d63f85f835b883d566e457984c54b81ac45f8633e1d3894428",
       "quotation-audit/scripts/qa_update.py": "38d9e43c6d22190767398225f371a1a5155ee6a487443653c4d1a16db98eea3a"
     },
-    "dshTgzSha256": "78c71357fc58f422fe8909909eeeaf6309924d42c77d7bed8e8d535e2fb6685f"
+    "dshTgzSha256": "3b4af83b97fe8fa89df946e3b122fa6b6819a494a68e8c1a8367832f35c07aba"
   }
 }
