@@ -78,3 +78,8 @@ python -B "<本技能目录>/scripts/qa_price_sync.py" --reset
 ```bash
 python -B "<本技能目录>/scripts/qa_intake.py" --path "<报价表路径>" --compact
 ```
+
+如需进行历史成交 RMB/kg 分位基准库构建与报价异常偏离对标（v1.5.0 新增）：
+```bash
+python -B "<本技能目录>/scripts/qa_price_benchmark.py" --help
+```
