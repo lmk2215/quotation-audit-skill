@@ -38,7 +38,7 @@ function normalizeKvPairsInput(raw) {
  * Build a concise, ready-to-present Markdown draft directly from `auditPayload`,
  * keeping the verbose full report on disk (`audit_report.md`) instead of stuffing `rendered`.
  */
-function formatAuditFinalDraft({ inputPath, auditPayload, reportMdPath, annotatedXlsxPath, updateNotice }) {
+function formatAuditFinalDraft({ inputPath, auditPayload, reportMdPath, annotatedXlsxPath, auditCockpitHtmlPath, updateNotice }) {
   const counts = auditPayload?.summaryCounts || { total: 0, critical: 0, warning: 0, advisory: 0 };
   const pCounts = auditPayload?.priorityCounts || { p0: counts.critical, p1: counts.warning, p2: counts.advisory, total: counts.total };
   const totalImpactRmb = Number(auditPayload?.totalEstimatedImpactRmb || 0);
@@ -131,6 +131,7 @@ function formatAuditFinalDraft({ inputPath, auditPayload, reportMdPath, annotate
     '',
     `- 只读高亮批注副本：${toClickableFileLink(annotatedXlsxPath)}`,
     `- 完整审核诊断报告：${toClickableFileLink(reportMdPath)}`,
+    ...(auditCockpitHtmlPath ? [`- 10秒可视化审核驾驶舱（离线HTML）：${toClickableFileLink(auditCockpitHtmlPath)}`] : []),
     `- 原始报价表（未改动）：${toClickableFileLink(inputPath)}`,
     '',
     '请您自行判断是否修改。',
@@ -218,6 +219,7 @@ export function buildQuotationAuditSheetTool(pluginConfig = {}) {
       const reportMdPath = outputs.reportMd || path.join(outputDir, 'audit_report.md');
       const annotatedXlsxPath = outputs.annotatedXlsx || '';
       const resultJsonPath = outputs.resultJson || path.join(outputDir, 'audit_result.json');
+      const auditCockpitHtmlPath = outputs.auditCockpitHtml || '';
       const visionAssets = Array.isArray(auditPayload?.visionAssets) ? auditPayload.visionAssets : [];
       const counts = auditPayload?.summaryCounts || { total: 0, critical: 0, warning: 0, advisory: 0 };
 
@@ -226,6 +228,7 @@ export function buildQuotationAuditSheetTool(pluginConfig = {}) {
         auditPayload,
         reportMdPath,
         annotatedXlsxPath,
+        auditCockpitHtmlPath,
         updateNotice,
       });
 
@@ -244,6 +247,7 @@ export function buildQuotationAuditSheetTool(pluginConfig = {}) {
           reportMd: reportMdPath,
           annotatedXlsx: annotatedXlsxPath,
           resultJson: resultJsonPath,
+          auditCockpitHtml: auditCockpitHtmlPath,
         },
         visionAssets,
         rendered,
